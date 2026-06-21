@@ -1,128 +1,97 @@
 # Ask Scientist
 
-`ask_scientist` is a local stdio MCP server that offers rate-limited access to
-a specialized scientist for weather prediction, market prediction, and applied
-mathematics. It wraps OpenAI `gpt-5.5-pro`, makes OpenAI web search available to
-the scientist on every question, and enforces a local quota of 3 accepted
-questions per 6-hour sliding window.
+## Summary
 
-## Installation
+Ask Scientist is a local stdio MCP server for rate-limited questions to a
+specialized scientist. It uses OpenAI `gpt-5.5-pro`, includes OpenAI web search,
+and allows 3 accepted questions per 6-hour sliding window.
 
-For external users, see [INSTALL.md](./INSTALL.md).
+## 1. how to install
 
-- Claude Desktop: download the versioned `.mcpb` from GitHub Releases.
-- Codex, Cursor, and other MCP clients: use the npm package with `npx`.
+### Claude
 
-```json
-{
-  "mcpServers": {
-    "ask_scientist": {
-      "command": "npx",
-      "args": ["-y", "@micka33/ask-scientist@latest"],
-      "env": {
-        "OPENAI_API_KEY": "REPLACE_WITH_OPENAI_API_KEY",
-        "ASK_SCIENTIST_STATE_DIR": "/Users/you/.ask-scientist"
-      }
-    }
-  }
-}
-```
+1. Download `ask-scientist-<version>.mcpb` from the latest GitHub Release.
+2. Install the `.mcpb` file in Claude Desktop.
+3. Enter your OpenAI API key and state directory when prompted.
 
-## Tools
+### Codex
 
-- `ask_scientist_instant`
-  - Input: `question: string`, `context: string`
-  - Starts a background Responses API request and polls up to 20 minutes.
-  - Returns the answer when complete, or a request ID if still pending.
-- `ask_scientist_deferred`
-  - Input: `question: string`, `context: string`
-  - Creates a one-request Batch API job targeting `/v1/responses`.
-  - Returns a request ID and Batch metadata for later lookup.
-- `check_scientist_request`
-  - Input: `request_id: string`
-  - Retrieves status or result for an instant or deferred request.
-- `get_scientist_quota`
-  - Input: none
-  - Returns remaining calls, limit, window, and reset time.
+1. Export your OpenAI API key in the shell that starts Codex:
 
-Only accepted instant/deferred questions consume quota. Status and quota checks
-are free.
+   ```bash
+   export OPENAI_API_KEY=REPLACE_WITH_OPENAI_API_KEY
+   ```
 
-## Runtime Configuration
+2. Add this server to `~/.codex/config.toml`:
 
-Runtime settings are read from the MCP launch environment, which matches the
-recommended MCPB wiring for sensitive user configuration. The server does not
-load `.env` files. CLI flags remain supported as explicit overrides for local
-debugging.
+   ```toml
+   [mcp_servers.ask_scientist]
+   command = "npx"
+   args = ["-y", "@micka33/ask-scientist@latest"]
+   env_vars = ["OPENAI_API_KEY"]
 
-```bash
-OPENAI_API_KEY=REPLACE_WITH_OPENAI_API_KEY \
-ASK_SCIENTIST_STATE_DIR=/Users/mickael/.ask-scientist \
-ASK_SCIENTIST_MODEL=gpt-5.5-pro \
-ASK_SCIENTIST_INSTANT_TIMEOUT_MS=1200000 \
-npx -y @micka33/ask-scientist@latest
-```
+   [mcp_servers.ask_scientist.env]
+   ASK_SCIENTIST_STATE_DIR = "/Users/you/.ask-scientist"
+   ```
 
-Supported environment variables:
+3. Restart Codex, then use `/mcp` to confirm the server is available.
+
+### Cursor
+
+1. Open Cursor's MCP configuration, usually `~/.cursor/mcp.json`.
+2. Add the server:
+
+   ```json
+   {
+     "mcpServers": {
+       "ask_scientist": {
+         "command": "npx",
+         "args": ["-y", "@micka33/ask-scientist@latest"],
+         "env": {
+           "OPENAI_API_KEY": "REPLACE_WITH_OPENAI_API_KEY",
+           "ASK_SCIENTIST_STATE_DIR": "/Users/you/.ask-scientist"
+         }
+       }
+     }
+   }
+   ```
+
+3. Save the file and restart Cursor.
+
+For more install detail, see [INSTALL.md](./INSTALL.md).
+
+## 2. Tools
+
+- `ask_scientist_instant`: asks a question and polls up to 20 minutes.
+- `ask_scientist_deferred`: submits a one-request Batch API job.
+- `check_scientist_request`: checks an instant or deferred request.
+- `get_scientist_quota`: shows remaining quota and reset time.
+
+Only accepted instant/deferred questions consume quota.
+
+## 3. Configuration
+
+Required:
 
 - `OPENAI_API_KEY`
 - `ASK_SCIENTIST_STATE_DIR`
-- `ASK_SCIENTIST_MODEL`
-- `ASK_SCIENTIST_INSTANT_TIMEOUT_MS`
 
-Supported override flags:
+Optional:
 
-- `--openai-api-key`
-- `--state-dir`
-- `--model`
-- `--instant-timeout-ms`
+- `ASK_SCIENTIST_MODEL`, default `gpt-5.5-pro`
+- `ASK_SCIENTIST_INSTANT_TIMEOUT_MS`, default `1200000`
 
-Local example configs are in:
+Keep MCP config files private. Direct config storage can expose API keys to the
+local client configuration and launched server environment.
 
-- `config/codex.mcp.json`
-- `config/claude_desktop_config.json`
-- `config/cursor.mcp.json`
-
-Replace `REPLACE_WITH_OPENAI_API_KEY` with the key you want the client to pass.
-Direct MCP config storage can expose the key in local JSON files and the
-launched server environment, so keep those config files local, private, and
-outside version control.
-
-## Local Development
+## 4. Development
 
 ```bash
 npm install
-npm run build
-npm run test:coverage
+npm run check
 ```
 
-The default test suite uses fake OpenAI clients and does not make live API
-calls.
-
-## MCPB Bundle
-
-Build and validate the MCPB package:
-
-```bash
-npm run bundle
-npm run mcpb:validate
-npm run mcpb:pack
-```
-
-The MCPB manifest uses install-time `user_config` values and passes them through
-`server.mcp_config.env` to the bundled server. The `openaiApiKey` field is
-marked `sensitive: true` so supported hosts store it as a sensitive value.
+The test suite uses fake OpenAI clients and does not make live API calls.
 
 Release tags named `v<package-version>` publish the npm package and attach a
-versioned `.mcpb` asset to the GitHub Release.
-
-## Local State
-
-The configured state directory stores:
-
-- quota timestamps;
-- request IDs;
-- OpenAI response, batch, and file IDs;
-- request status metadata.
-
-It does not store API keys, questions, contexts, or model answers by default.
+versioned `.mcpb` file to the GitHub Release.
