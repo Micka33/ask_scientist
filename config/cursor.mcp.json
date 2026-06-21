@@ -1,18 +1,17 @@
 {
   "mcpServers": {
     "ask_scientist": {
-      "command": "node",
+      "command": "npx",
       "args": [
-        "/Users/mickael/Documents/perso/ask_scientist/dist/index.js",
-        "--openai-api-key",
-        "REPLACE_WITH_OPENAI_API_KEY",
-        "--state-dir",
-        "/Users/mickael/.ask-scientist",
-        "--model",
-        "gpt-5.5-pro",
-        "--instant-timeout-ms",
-        "1200000"
-      ]
+        "-y",
+        "@micka33/ask-scientist@latest"
+      ],
+      "env": {
+        "OPENAI_API_KEY": "REPLACE_WITH_OPENAI_API_KEY",
+        "ASK_SCIENTIST_STATE_DIR": "/Users/you/.ask-scientist",
+        "ASK_SCIENTIST_MODEL": "gpt-5.5-pro",
+        "ASK_SCIENTIST_INSTANT_TIMEOUT_MS": "1200000"
+      }
     }
   }
 }

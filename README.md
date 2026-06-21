@@ -6,6 +6,28 @@ mathematics. It wraps OpenAI `gpt-5.5-pro`, makes OpenAI web search available to
 the scientist on every question, and enforces a local quota of 3 accepted
 questions per 6-hour sliding window.
 
+## Installation
+
+For external users, see [INSTALL.md](./INSTALL.md).
+
+- Claude Desktop: download the versioned `.mcpb` from GitHub Releases.
+- Codex, Cursor, and other MCP clients: use the npm package with `npx`.
+
+```json
+{
+  "mcpServers": {
+    "ask_scientist": {
+      "command": "npx",
+      "args": ["-y", "@micka33/ask-scientist@latest"],
+      "env": {
+        "OPENAI_API_KEY": "REPLACE_WITH_OPENAI_API_KEY",
+        "ASK_SCIENTIST_STATE_DIR": "/Users/you/.ask-scientist"
+      }
+    }
+  }
+}
+```
+
 ## Tools
 
 - `ask_scientist_instant`
@@ -28,17 +50,32 @@ are free.
 
 ## Runtime Configuration
 
-This server intentionally does not load `.env` files and does not read runtime
-settings from environment variables. All runtime settings are passed by the MCP
-client configuration as process arguments:
+Runtime settings are read from the MCP launch environment, which matches the
+recommended MCPB wiring for sensitive user configuration. The server does not
+load `.env` files. CLI flags remain supported as explicit overrides for local
+debugging.
 
 ```bash
-node /Users/mickael/Documents/perso/ask_scientist/dist/index.js \
-  --openai-api-key REPLACE_WITH_OPENAI_API_KEY \
-  --state-dir /Users/mickael/.ask-scientist \
-  --model gpt-5.5-pro \
-  --instant-timeout-ms 1200000
+OPENAI_API_KEY=REPLACE_WITH_OPENAI_API_KEY \
+ASK_SCIENTIST_STATE_DIR=/Users/mickael/.ask-scientist \
+ASK_SCIENTIST_MODEL=gpt-5.5-pro \
+ASK_SCIENTIST_INSTANT_TIMEOUT_MS=1200000 \
+npx -y @micka33/ask-scientist@latest
 ```
+
+Supported environment variables:
+
+- `OPENAI_API_KEY`
+- `ASK_SCIENTIST_STATE_DIR`
+- `ASK_SCIENTIST_MODEL`
+- `ASK_SCIENTIST_INSTANT_TIMEOUT_MS`
+
+Supported override flags:
+
+- `--openai-api-key`
+- `--state-dir`
+- `--model`
+- `--instant-timeout-ms`
 
 Local example configs are in:
 
@@ -47,9 +84,9 @@ Local example configs are in:
 - `config/cursor.mcp.json`
 
 Replace `REPLACE_WITH_OPENAI_API_KEY` with the key you want the client to pass.
-Direct MCP config storage can expose the key in local JSON files and process
-arguments, so keep those config files local, private, and outside version
-control.
+Direct MCP config storage can expose the key in local JSON files and the
+launched server environment, so keep those config files local, private, and
+outside version control.
 
 ## Local Development
 
@@ -72,13 +109,16 @@ npm run mcpb:validate
 npm run mcpb:pack
 ```
 
-The MCPB manifest uses install-time `user_config` values and passes them as
-arguments to the bundled server. The `openaiApiKey` field is marked
-`sensitive: true` so supported hosts store it as a sensitive value.
+The MCPB manifest uses install-time `user_config` values and passes them through
+`server.mcp_config.env` to the bundled server. The `openaiApiKey` field is
+marked `sensitive: true` so supported hosts store it as a sensitive value.
+
+Release tags named `v<package-version>` publish the npm package and attach a
+versioned `.mcpb` asset to the GitHub Release.
 
 ## Local State
 
-The configured `--state-dir` stores:
+The configured state directory stores:
 
 - quota timestamps;
 - request IDs;

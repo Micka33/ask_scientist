@@ -15,16 +15,14 @@
     "mcp_config": {
       "command": "node",
       "args": [
-        "${__dirname}/server/index.js",
-        "--openai-api-key",
-        "${user_config.openaiApiKey}",
-        "--state-dir",
-        "${user_config.stateDir}",
-        "--model",
-        "${user_config.model}",
-        "--instant-timeout-ms",
-        "${user_config.instantTimeoutMs}"
-      ]
+        "${__dirname}/server/index.js"
+      ],
+      "env": {
+        "OPENAI_API_KEY": "${user_config.openaiApiKey}",
+        "ASK_SCIENTIST_STATE_DIR": "${user_config.stateDir}",
+        "ASK_SCIENTIST_MODEL": "${user_config.model}",
+        "ASK_SCIENTIST_INSTANT_TIMEOUT_MS": "${user_config.instantTimeoutMs}"
+      }
     }
   },
   "user_config": {

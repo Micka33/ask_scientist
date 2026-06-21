@@ -1,24 +1,48 @@
 {
-  "name": "ask-scientist",
+  "name": "@micka33/ask-scientist",
   "version": "0.1.0",
   "description": "MCP server for rate-limited consultations with a specialized scientist powered by OpenAI GPT-5.5 Pro.",
   "type": "module",
+  "license": "MIT",
+  "author": "Mickael",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Micka33/ask_scientist.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Micka33/ask_scientist/issues"
+  },
+  "homepage": "https://github.com/Micka33/ask_scientist#readme",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "openai",
+    "forecasting",
+    "science",
+    "weather",
+    "markets"
+  ],
   "bin": {
     "ask-scientist": "./dist/index.js"
   },
   "files": [
-    "dist",
-    "server",
+    "dist/*.js",
+    "server/index.js",
     "manifest.json",
     "README.md",
+    "INSTALL.md",
     "config"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "bundle": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node20 --outfile=server/index.js --banner:js=\"import { createRequire } from 'module';const require = createRequire(import.meta.url);\"",
     "check": "npm run build && npm run test:coverage && npm run bundle && npm run mcpb:validate && npm run mcpb:pack",
     "mcpb:pack": "mcpb pack . dist/ask-scientist.mcpb",
     "mcpb:validate": "mcpb validate manifest.json",
+    "prepack": "npm run build && npm run bundle",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage"
   },
