@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+test
+src
+*.tsbuildinfo
+tsconfig.json
+vitest.config.ts
+package-lock.json
+.env
+.git
+.github
+.gitignore

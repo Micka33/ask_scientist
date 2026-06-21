@@ -1,0 +1,89 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/mcpb/main/schemas/mcpb-manifest-v0.4.schema.json",
+  "manifest_version": "0.4",
+  "name": "ask-scientist",
+  "display_name": "Ask Scientist",
+  "version": "0.1.0",
+  "description": "Rate-limited consultations with a specialized scientist powered by OpenAI GPT-5.5 Pro.",
+  "long_description": "Ask Scientist exposes instant and deferred MCP tools for rigorous weather, market, and applied-math consultations. It enforces a local limit of 3 accepted questions per 6-hour sliding window.",
+  "author": {
+    "name": "Mickael"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js",
+        "--openai-api-key",
+        "${user_config.openaiApiKey}",
+        "--state-dir",
+        "${user_config.stateDir}",
+        "--model",
+        "${user_config.model}",
+        "--instant-timeout-ms",
+        "${user_config.instantTimeoutMs}"
+      ]
+    }
+  },
+  "user_config": {
+    "openaiApiKey": {
+      "type": "string",
+      "title": "OpenAI API key",
+      "description": "API key used to call OpenAI. Stored by the host as a sensitive value.",
+      "sensitive": true,
+      "required": true
+    },
+    "stateDir": {
+      "type": "directory",
+      "title": "State directory",
+      "description": "Directory for local quota and request metadata. Prompts and answers are not stored here.",
+      "default": "${HOME}/.ask-scientist",
+      "required": true
+    },
+    "model": {
+      "type": "string",
+      "title": "OpenAI model",
+      "description": "Model ID for scientist consultations.",
+      "default": "gpt-5.5-pro",
+      "required": true
+    },
+    "instantTimeoutMs": {
+      "type": "number",
+      "title": "Instant timeout",
+      "description": "Maximum time in milliseconds to wait for an instant answer.",
+      "default": 1200000,
+      "min": 1000,
+      "max": 86400000,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "node": ">=20"
+    }
+  },
+  "tools": [
+    {
+      "name": "ask_scientist_instant",
+      "description": "Ask the specialized scientist a question and wait up to 20 minutes for an answer."
+    },
+    {
+      "name": "ask_scientist_deferred",
+      "description": "Submit a specialized scientist question through Batch for completion within 24 hours."
+    },
+    {
+      "name": "check_scientist_request",
+      "description": "Check status or retrieve a previous scientist request."
+    },
+    {
+      "name": "get_scientist_quota",
+      "description": "Inspect the remaining local scientist-call quota."
+    }
+  ],
+  "keywords": ["mcp", "science", "weather", "markets", "forecasting", "openai"],
+  "license": "MIT"
+}

@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "ask_scientist": {
+      "command": "node",
+      "args": [
+        "/Users/mickael/Documents/perso/ask_scientist/dist/index.js",
+        "--openai-api-key",
+        "REPLACE_WITH_OPENAI_API_KEY",
+        "--state-dir",
+        "/Users/mickael/.ask-scientist",
+        "--model",
+        "gpt-5.5-pro",
+        "--instant-timeout-ms",
+        "1200000"
+      ]
+    }
+  }
+}

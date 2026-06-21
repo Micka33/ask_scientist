@@ -1,0 +1,42 @@
+{
+  "name": "ask-scientist",
+  "version": "0.1.0",
+  "description": "MCP server for rate-limited consultations with a specialized scientist powered by OpenAI GPT-5.5 Pro.",
+  "type": "module",
+  "bin": {
+    "ask-scientist": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "server",
+    "manifest.json",
+    "README.md",
+    "config"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "bundle": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node20 --outfile=server/index.js --banner:js=\"import { createRequire } from 'module';const require = createRequire(import.meta.url);\"",
+    "check": "npm run build && npm run test:coverage && npm run bundle && npm run mcpb:validate && npm run mcpb:pack",
+    "mcpb:pack": "mcpb pack . dist/ask-scientist.mcpb",
+    "mcpb:validate": "mcpb validate manifest.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "openai": "^6.44.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@anthropic-ai/mcpb": "^2.1.2",
+    "@types/node": "^24.10.1",
+    "@vitest/coverage-v8": "^4.1.9",
+    "esbuild": "^0.28.1",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
