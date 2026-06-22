@@ -26,6 +26,8 @@ export function testConfig(overrides: Partial<RuntimeConfig> = {}): RuntimeConfi
     model: "gpt-5.5-pro",
     stateDir: "/tmp/ask-scientist-test",
     instantTimeoutMs: 1_200_000,
+    quotaLimit: 3,
+    quotaWindowMs: 21_600_000,
     ...overrides,
   };
 }

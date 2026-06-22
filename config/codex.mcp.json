@@ -10,7 +10,9 @@
         "OPENAI_API_KEY": "REPLACE_WITH_OPENAI_API_KEY",
         "ASK_SCIENTIST_STATE_DIR": "/Users/you/.ask-scientist",
         "ASK_SCIENTIST_MODEL": "gpt-5.5-pro",
-        "ASK_SCIENTIST_INSTANT_TIMEOUT_MS": "1200000"
+        "ASK_SCIENTIST_INSTANT_TIMEOUT_MS": "1200000",
+        "ASK_SCIENTIST_QUOTA_LIMIT": "3",
+        "ASK_SCIENTIST_QUOTA_WINDOW_HOURS": "6"
       }
     }
   }

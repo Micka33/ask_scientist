@@ -3,11 +3,16 @@ import { ConfigError } from "./errors.js";
 
 export const DEFAULT_MODEL = "gpt-5.5-pro";
 export const DEFAULT_INSTANT_TIMEOUT_MS = 1_200_000;
+export const DEFAULT_QUOTA_LIMIT = 3;
+export const DEFAULT_QUOTA_WINDOW_HOURS = 6;
+export const DEFAULT_QUOTA_WINDOW_MS = DEFAULT_QUOTA_WINDOW_HOURS * 60 * 60 * 1000;
 export const CONFIG_ENV_KEYS = {
   openaiApiKey: "OPENAI_API_KEY",
   model: "ASK_SCIENTIST_MODEL",
   stateDir: "ASK_SCIENTIST_STATE_DIR",
   instantTimeoutMs: "ASK_SCIENTIST_INSTANT_TIMEOUT_MS",
+  quotaLimit: "ASK_SCIENTIST_QUOTA_LIMIT",
+  quotaWindowHours: "ASK_SCIENTIST_QUOTA_WINDOW_HOURS",
 } as const;
 
 export interface RuntimeConfig {
@@ -15,6 +20,8 @@ export interface RuntimeConfig {
   model: string;
   stateDir: string;
   instantTimeoutMs: number;
+  quotaLimit: number;
+  quotaWindowMs: number;
 }
 
 export type RuntimeEnvironment = Partial<Record<string, string | undefined>>;
@@ -24,6 +31,8 @@ const valueFlags = new Set([
   "--model",
   "--state-dir",
   "--instant-timeout-ms",
+  "--quota-limit",
+  "--quota-window-hours",
 ]);
 
 export function parseArgs(
@@ -87,12 +96,36 @@ export function parseArgs(
     DEFAULT_INSTANT_TIMEOUT_MS,
     timeout.source,
   );
+  const limit = chooseConfiguredSource(
+    values.get("--quota-limit"),
+    env[CONFIG_ENV_KEYS.quotaLimit],
+    "--quota-limit",
+    CONFIG_ENV_KEYS.quotaLimit,
+  );
+  const quotaLimit = parsePositiveInteger(
+    limit.raw,
+    DEFAULT_QUOTA_LIMIT,
+    limit.source,
+  );
+  const window = chooseConfiguredSource(
+    values.get("--quota-window-hours"),
+    env[CONFIG_ENV_KEYS.quotaWindowHours],
+    "--quota-window-hours",
+    CONFIG_ENV_KEYS.quotaWindowHours,
+  );
+  const quotaWindowHours = parsePositiveInteger(
+    window.raw,
+    DEFAULT_QUOTA_WINDOW_HOURS,
+    window.source,
+  );
 
   return {
     openaiApiKey,
     model,
     stateDir: resolve(stateDir),
     instantTimeoutMs,
+    quotaLimit,
+    quotaWindowMs: quotaWindowHours * 60 * 60 * 1000,
   };
 }
 

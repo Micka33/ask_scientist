@@ -12,7 +12,13 @@ import {
 } from "./openaiPayloads.js";
 import type { ScientistOpenAIClient } from "./openaiClient.js";
 import { findBatchResult } from "./batchResults.js";
-import { reserveQuota, rollbackQuota, snapshotQuota, type QuotaSnapshot } from "./quota.js";
+import {
+  reserveQuota,
+  rollbackQuota,
+  snapshotQuota,
+  type QuotaPolicy,
+  type QuotaSnapshot,
+} from "./quota.js";
 import type { Clock } from "./clock.js";
 import type { RuntimeConfig } from "./config.js";
 import type { StateStore, StoredRequest } from "./state.js";
@@ -47,6 +53,7 @@ export class ScientistService {
   private readonly store: StateStore;
   private readonly clock: Clock;
   private readonly pollIntervalMs: number;
+  private readonly quotaPolicy: QuotaPolicy;
 
   constructor(options: ScientistServiceOptions) {
     this.config = options.config;
@@ -54,12 +61,16 @@ export class ScientistService {
     this.store = options.store;
     this.clock = options.clock;
     this.pollIntervalMs = options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS;
+    this.quotaPolicy = {
+      limit: options.config.quotaLimit,
+      windowMs: options.config.quotaWindowMs,
+    };
   }
 
   async askInstant(input: ScientistInput): Promise<ScientistResult> {
     const now = this.clock.now();
     const state = await this.store.read();
-    const reservation = reserveQuota(state, now);
+    const reservation = reserveQuota(state, now, this.quotaPolicy);
     const requestId = createRequestId();
 
     try {
@@ -88,7 +99,7 @@ export class ScientistService {
   async askDeferred(input: ScientistInput): Promise<ScientistResult> {
     const now = this.clock.now();
     const state = await this.store.read();
-    const reservation = reserveQuota(state, now);
+    const reservation = reserveQuota(state, now, this.quotaPolicy);
     const requestId = createRequestId();
 
     try {
@@ -148,7 +159,7 @@ export class ScientistService {
 
   async getQuota(): Promise<QuotaSnapshot> {
     const state = await this.store.read();
-    return snapshotQuota(state, this.clock.now());
+    return snapshotQuota(state, this.clock.now(), this.quotaPolicy);
   }
 
   private async pollInstant(

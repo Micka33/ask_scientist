@@ -450,6 +450,27 @@ describe("ScientistService", () => {
     });
   });
 
+  it("uses the configured quota policy", async () => {
+    const service = new ScientistService({
+      config: testConfig({ quotaLimit: 2, quotaWindowMs: 1_000 }),
+      client: createFakeClient(),
+      store: new MemoryStateStore(),
+      clock: new FakeClock(100),
+    });
+
+    await service.askDeferred(input);
+    await service.askDeferred(input);
+
+    await expect(service.getQuota()).resolves.toMatchObject({
+      limit: 2,
+      windowMs: 1_000,
+      used: 2,
+      remaining: 0,
+      resetAt: new Date(1_100).toISOString(),
+    });
+    await expect(service.askDeferred(input)).rejects.toThrow(QuotaExceededError);
+  });
+
   it("formats tool results and errors as MCP content", () => {
     expect(formatToolResult({ ok: true })).toEqual({
       content: [{ type: "text", text: '{\n  "ok": true\n}' }],

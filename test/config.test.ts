@@ -3,6 +3,8 @@ import {
   CONFIG_ENV_KEYS,
   DEFAULT_INSTANT_TIMEOUT_MS,
   DEFAULT_MODEL,
+  DEFAULT_QUOTA_LIMIT,
+  DEFAULT_QUOTA_WINDOW_MS,
   parseArgs,
 } from "../src/config.js";
 import { ConfigError } from "../src/errors.js";
@@ -17,6 +19,8 @@ describe("parseArgs", () => {
     expect(config.openaiApiKey).toBe("key");
     expect(config.model).toBe(DEFAULT_MODEL);
     expect(config.instantTimeoutMs).toBe(DEFAULT_INSTANT_TIMEOUT_MS);
+    expect(config.quotaLimit).toBe(DEFAULT_QUOTA_LIMIT);
+    expect(config.quotaWindowMs).toBe(DEFAULT_QUOTA_WINDOW_MS);
     expect(config.stateDir).toMatch(/relative-state$/);
   });
 
@@ -28,6 +32,8 @@ describe("parseArgs", () => {
           "--state-dir=/tmp/state",
           "--model=gpt-test",
           "--instant-timeout-ms=42",
+          "--quota-limit=5",
+          "--quota-window-hours=24",
         ],
         {},
       ),
@@ -36,6 +42,8 @@ describe("parseArgs", () => {
       stateDir: "/tmp/state",
       model: "gpt-test",
       instantTimeoutMs: 42,
+      quotaLimit: 5,
+      quotaWindowMs: 24 * 60 * 60 * 1000,
     });
   });
 
@@ -46,12 +54,16 @@ describe("parseArgs", () => {
         [CONFIG_ENV_KEYS.stateDir]: "/tmp/env-state",
         [CONFIG_ENV_KEYS.model]: " env-model ",
         [CONFIG_ENV_KEYS.instantTimeoutMs]: "1000",
+        [CONFIG_ENV_KEYS.quotaLimit]: "4",
+        [CONFIG_ENV_KEYS.quotaWindowHours]: "12",
       }),
     ).toMatchObject({
       openaiApiKey: "env-key",
       stateDir: "/tmp/env-state",
       model: "env-model",
       instantTimeoutMs: 1000,
+      quotaLimit: 4,
+      quotaWindowMs: 12 * 60 * 60 * 1000,
     });
   });
 
@@ -67,12 +79,18 @@ describe("parseArgs", () => {
           "cli-model",
           "--instant-timeout-ms",
           "42",
+          "--quota-limit",
+          "6",
+          "--quota-window-hours",
+          "48",
         ],
         {
           [CONFIG_ENV_KEYS.openaiApiKey]: "env-key",
           [CONFIG_ENV_KEYS.stateDir]: "/tmp/env-state",
           [CONFIG_ENV_KEYS.model]: "env-model",
           [CONFIG_ENV_KEYS.instantTimeoutMs]: "1000",
+          [CONFIG_ENV_KEYS.quotaLimit]: "4",
+          [CONFIG_ENV_KEYS.quotaWindowHours]: "12",
         },
       ),
     ).toMatchObject({
@@ -80,6 +98,8 @@ describe("parseArgs", () => {
       stateDir: "/tmp/cli-state",
       model: "cli-model",
       instantTimeoutMs: 42,
+      quotaLimit: 6,
+      quotaWindowMs: 48 * 60 * 60 * 1000,
     });
   });
 
@@ -127,5 +147,13 @@ describe("parseArgs", () => {
         [CONFIG_ENV_KEYS.instantTimeoutMs]: "nope",
       }),
     ).toThrow(`${CONFIG_ENV_KEYS.instantTimeoutMs} must be a positive integer`);
+    expect(() =>
+      parseArgs([...base, "--quota-limit", "0"], {}),
+    ).toThrow("--quota-limit must be a positive integer");
+    expect(() =>
+      parseArgs(["--openai-api-key", "key", "--state-dir", "/tmp/state"], {
+        [CONFIG_ENV_KEYS.quotaWindowHours]: "nope",
+      }),
+    ).toThrow(`${CONFIG_ENV_KEYS.quotaWindowHours} must be a positive integer`);
   });
 });

@@ -3,9 +3,9 @@
   "manifest_version": "0.4",
   "name": "ask-scientist",
   "display_name": "Ask Scientist",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Rate-limited consultations with a specialized scientist powered by OpenAI GPT-5.5 Pro.",
-  "long_description": "Ask Scientist exposes instant and deferred MCP tools for rigorous weather, market, and applied-math consultations. It enforces a local limit of 3 accepted questions per 6-hour sliding window.",
+  "long_description": "Ask Scientist exposes instant and deferred MCP tools for rigorous weather, market, and applied-math consultations. It enforces a configurable local quota, defaulting to 3 accepted questions per 6-hour sliding window.",
   "author": {
     "name": "Mickael"
   },
@@ -21,7 +21,9 @@
         "OPENAI_API_KEY": "${user_config.openaiApiKey}",
         "ASK_SCIENTIST_STATE_DIR": "${user_config.stateDir}",
         "ASK_SCIENTIST_MODEL": "${user_config.model}",
-        "ASK_SCIENTIST_INSTANT_TIMEOUT_MS": "${user_config.instantTimeoutMs}"
+        "ASK_SCIENTIST_INSTANT_TIMEOUT_MS": "${user_config.instantTimeoutMs}",
+        "ASK_SCIENTIST_QUOTA_LIMIT": "${user_config.quotaLimit}",
+        "ASK_SCIENTIST_QUOTA_WINDOW_HOURS": "${user_config.quotaWindowHours}"
       }
     }
   },
@@ -54,6 +56,24 @@
       "default": 1200000,
       "min": 1000,
       "max": 86400000,
+      "required": true
+    },
+    "quotaLimit": {
+      "type": "number",
+      "title": "Quota limit",
+      "description": "Maximum accepted instant/deferred questions allowed in each quota window.",
+      "default": 3,
+      "min": 1,
+      "max": 1000,
+      "required": true
+    },
+    "quotaWindowHours": {
+      "type": "number",
+      "title": "Quota window",
+      "description": "Sliding quota window length in hours.",
+      "default": 6,
+      "min": 1,
+      "max": 8760,
       "required": true
     }
   },

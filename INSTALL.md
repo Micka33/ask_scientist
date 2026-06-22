@@ -11,6 +11,8 @@ Ask Scientist has two supported local install paths.
    - state directory
    - model, default `gpt-5.5-pro`
    - instant timeout, default `1200000`
+   - quota limit, default `3`
+   - quota window in hours, default `6`
 
 Claude stores the API key as a sensitive user-config value when the host
 supports MCPB sensitive fields.
@@ -29,15 +31,26 @@ Use the npm package through `npx`; users do not need to clone this repository.
         "OPENAI_API_KEY": "REPLACE_WITH_OPENAI_API_KEY",
         "ASK_SCIENTIST_STATE_DIR": "/Users/you/.ask-scientist",
         "ASK_SCIENTIST_MODEL": "gpt-5.5-pro",
-        "ASK_SCIENTIST_INSTANT_TIMEOUT_MS": "1200000"
+        "ASK_SCIENTIST_INSTANT_TIMEOUT_MS": "1200000",
+        "ASK_SCIENTIST_QUOTA_LIMIT": "3",
+        "ASK_SCIENTIST_QUOTA_WINDOW_HOURS": "6"
       }
     }
   }
 }
 ```
 
-Only `OPENAI_API_KEY` and `ASK_SCIENTIST_STATE_DIR` are required. The model and
-timeout values shown above are the defaults.
+Only `OPENAI_API_KEY` and `ASK_SCIENTIST_STATE_DIR` are required. The model,
+timeout, quota limit, and quota window values shown above are the defaults.
+
+To allow 3 accepted questions per 24 hours, set:
+
+```json
+{
+  "ASK_SCIENTIST_QUOTA_LIMIT": "3",
+  "ASK_SCIENTIST_QUOTA_WINDOW_HOURS": "24"
+}
+```
 
 Direct MCP config storage can expose the key in local client configuration
 files and in the launched server environment. Keep those files local and
@@ -62,7 +75,9 @@ Then point your MCP client at the local build:
       "args": ["/absolute/path/to/ask_scientist/dist/index.js"],
       "env": {
         "OPENAI_API_KEY": "REPLACE_WITH_OPENAI_API_KEY",
-        "ASK_SCIENTIST_STATE_DIR": "/Users/you/.ask-scientist"
+        "ASK_SCIENTIST_STATE_DIR": "/Users/you/.ask-scientist",
+        "ASK_SCIENTIST_QUOTA_LIMIT": "3",
+        "ASK_SCIENTIST_QUOTA_WINDOW_HOURS": "6"
       }
     }
   }

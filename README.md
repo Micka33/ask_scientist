@@ -4,7 +4,8 @@
 
 Ask Scientist is a local stdio MCP server for rate-limited questions to a
 specialized scientist. It uses OpenAI `gpt-5.5-pro`, includes OpenAI web search,
-and allows 3 accepted questions per 6-hour sliding window.
+and defaults to 3 accepted questions per 6-hour sliding window. The quota limit
+and window length are configurable.
 
 ## 1. how to install
 
@@ -32,6 +33,8 @@ and allows 3 accepted questions per 6-hour sliding window.
 
    [mcp_servers.ask_scientist.env]
    ASK_SCIENTIST_STATE_DIR = "/Users/you/.ask-scientist"
+   ASK_SCIENTIST_QUOTA_LIMIT = "3"
+   ASK_SCIENTIST_QUOTA_WINDOW_HOURS = "6"
    ```
 
 3. Restart Codex, then use `/mcp` to confirm the server is available.
@@ -49,7 +52,9 @@ and allows 3 accepted questions per 6-hour sliding window.
          "args": ["-y", "@micka33/ask-scientist@latest"],
          "env": {
            "OPENAI_API_KEY": "REPLACE_WITH_OPENAI_API_KEY",
-           "ASK_SCIENTIST_STATE_DIR": "/Users/you/.ask-scientist"
+           "ASK_SCIENTIST_STATE_DIR": "/Users/you/.ask-scientist",
+           "ASK_SCIENTIST_QUOTA_LIMIT": "3",
+           "ASK_SCIENTIST_QUOTA_WINDOW_HOURS": "6"
          }
        }
      }
@@ -80,6 +85,16 @@ Optional:
 
 - `ASK_SCIENTIST_MODEL`, default `gpt-5.5-pro`
 - `ASK_SCIENTIST_INSTANT_TIMEOUT_MS`, default `1200000`
+- `ASK_SCIENTIST_QUOTA_LIMIT`, default `3`
+- `ASK_SCIENTIST_QUOTA_WINDOW_HOURS`, default `6`
+
+For example, to allow 3 accepted questions per 24 hours:
+
+```toml
+[mcp_servers.ask_scientist.env]
+ASK_SCIENTIST_QUOTA_LIMIT = "3"
+ASK_SCIENTIST_QUOTA_WINDOW_HOURS = "24"
+```
 
 Keep MCP config files private. Direct config storage can expose API keys to the
 local client configuration and launched server environment.

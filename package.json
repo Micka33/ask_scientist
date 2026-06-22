@@ -1,6 +1,6 @@
 {
   "name": "@micka33/ask-scientist",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for rate-limited consultations with a specialized scientist powered by OpenAI GPT-5.5 Pro.",
   "type": "module",
   "license": "MIT",
